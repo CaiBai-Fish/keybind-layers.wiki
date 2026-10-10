@@ -2,7 +2,7 @@
 
 ## 构建
 
-两个工程是独立的 Gradle 构建，工具链要求不同，因此分别构建：
+两个工程是独立的 Gradle 构建，工具链要求不同，因此需要分别构建：
 
 ```powershell
 # NeoForge 1.21.1（Gradle 9.3.0 + ModDevGradle，JDK 21）
@@ -15,15 +15,15 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-25.3.6'
 .\gradlew.bat build
 ```
 
-或一次构建两个：`.\build-all.ps1`（会自动为 Fabric 工程找 JDK 25）。
+也可一次构建两者：`.\build-all.ps1`（会自动为 Fabric 工程定位 JDK 25）。
 
-产物分别在 `neoforge-1.21.1/build/libs/` 与 `fabric-1.21.1/build/libs/`。
+产物分别位于 `neoforge-1.21.1/build/libs/` 与 `fabric-1.21.1/build/libs/`。
 
-**为什么 Fabric 侧需要 JDK 25**：Loom 1.18 的 class 文件版本要求**运行 Gradle 的 JVM** 至少是
-Java 25，而编译目标仍是 toolchain 的 JDK 21（由 foojay 解析器自动获取）——两者不是同一个 JVM。
-少了 JDK 25 会报 `Dependency requires at least JVM runtime version 25`。
+**为什么 Fabric 侧需要 JDK 25**：Loom 1.18 的 class 文件版本要求**运行 Gradle 的 JVM** 至少为
+Java 25，而编译目标仍是 toolchain 的 JDK 21（由 foojay 解析器自动获取）——两者并非同一个 JVM。
+缺少 JDK 25 时会报 `Dependency requires at least JVM runtime version 25`。
 
-开发环境运行客户端（会打开带本 mod 的游戏）：
+在开发环境中运行客户端（会启动一个已加载本 mod 的游戏）：
 
 ```powershell
 .\gradlew.bat runClient
@@ -31,15 +31,16 @@ Java 25，而编译目标仍是 toolchain 的 JDK 21（由 foojay 解析器自�
 
 ## 测试
 
-`neoforge-1.21.1` 里有一组 JUnit 测试，只覆盖 `shared/core` 的纯逻辑，**不启动游戏**：
+`neoforge-1.21.1` 中有一组 JUnit 测试，仅覆盖 `shared/core` 的纯逻辑，**不启动游戏**：
 
 ```powershell
 cd neoforge-1.21.1
 .\gradlew.bat test
 ```
 
-覆盖层级增删改与 id 校验、删除后的引用回退、配置来源与 API 来源隔离、内置层级保护与
-深度不可覆盖、默认适配表内容、以及判定开关。`gradlew build` 也会带上测试。
+覆盖内容包括：层级增删改与 id 校验、删除后的引用回退、配置来源与 API 来源的隔离、
+内置层级保护与深度不可覆盖、默认适配表内容，以及各项判定开关。
+`gradlew build` 也会一并执行测试。
 
 ## 目录结构
 
@@ -57,12 +58,12 @@ Keybind Layers/
 └── tools/verify-container/     跨版本实机验证的模板与说明
 ```
 
-`shared/java` 里不允许出现任何加载器的类型（`net.neoforged` / `net.fabricmc`），
-加载器特有的东西一律走注入点，由各工程的入口类在客户端初始化时装上。这样同一份核心逻辑
-能被两个加载器编译。`shared/java121` 放的是只被 1.21.1 用到的界面代码。
+`shared/java` 中不允许出现任何加载器的类型（`net.neoforged` / `net.fabricmc`）：加载器特有的
+实现一律通过注入点提供，由各工程的入口类在客户端初始化时装配。这样同一份核心逻辑可被两个
+加载器编译。`shared/java121` 存放仅 1.21.1 使用的界面代码。
 
 ## 实机验证
 
-`tools/verify-container/` 是一套「拿一份已编译好的 jar，在任意 NeoForge 版本上实机跑一遍」的
-模板：它会自动打开「选项 → 控制」、截图、退出，用来回答「这个 jar 到底能不能装在别的
-Minecraft 版本上」。用法见该目录的 README。
+`tools/verify-container/` 是一套「取一份已编译好的 jar，在任意 NeoForge 版本上实机运行一遍」的
+模板：它会自动打开「选项 → 控制」、截图并退出，用于判断某个已编译的 jar 能否在其它 Minecraft
+版本上运行。用法见该目录下的 README。
