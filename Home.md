@@ -1,1 +1,18 @@
-Welcome to the keybind-layers wiki!
+# Keybind Layers Wiki
+
+替换原版按键冲突检测：**只有属于同一操作层级的按键，才会在「控制」设置界面里被显示为冲突。**
+
+## 页面
+
+- **[工作原理](How-it-works)** —— 层级从哪来、默认的两层是怎么定的、哪些 mod 需要手工适配、
+  为什么自定义作用域要各自成层
+- **[控制界面说明](Controls-screen)** —— 标签栏怎么归并、列表排序规则、被锁定的按键
+- **[构建与测试](Building)** —— 两个工程的工具链差异、目录结构、JUnit 测试
+- **[给其它 mod 的 API](API)** —— 注册自己的层级、按分类或按单个按键归层
+
+## 不在 wiki 里的
+
+- **安装步骤**与**配置文件说明**在
+  [README](https://github.com/CaiBai-Fish/keybind-layers#readme) 里——
+  这两块是玩家最常翻的，放仓库首页更省事。
+- 设计依据（含 javap 字节码证据）与交接笔记是仓库维护者的本地文档，不随仓库发布。
